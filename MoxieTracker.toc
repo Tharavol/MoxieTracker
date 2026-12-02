@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## AllowLoadGameType: standard
 ## Title: MoxieTracker
 ## Notes: Displays current character Artisan Moxie, Shard of Dundun, Unalloyed Abundance, Fused Vitality, and Abundant Offerings weekly status, plus per-character Knowledge Points and Concentration rosters, in three movable windows.
