@@ -29,6 +29,7 @@ read_globals = {
     "C_TradeSkillUI",
     "CreateFrame",
     "Enum",
+    "EventRegistry",
     "EventUtil",
     "GameTooltip",
     "GetProfessionInfo",

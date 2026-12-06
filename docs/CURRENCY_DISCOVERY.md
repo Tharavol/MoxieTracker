@@ -58,12 +58,25 @@ Also confirmed there:
 
 ## Design decisions
 
-- **Currency ID discovery**: cached account-wide the first time each
-  profession's crafting window opens (`TRADE_SKILL_SHOW`), not rediscovered
-  every login. A freshly installed copy shows no Concentration row for a
-  profession until that profession's window has been opened once -- the
-  same "rows only appear for what the character has actually shown you"
-  rule Moxie already follows.
+- **Currency ID discovery**: cached account-wide per profession while that
+  profession's crafting window is open, not rediscovered every login. A
+  freshly installed copy shows no Concentration row for a profession until
+  that profession's window has been opened once -- the same "rows only
+  appear for what the character has actually shown you" rule Moxie already
+  follows. Each expansion's skill line has its own Concentration currency,
+  and the window's expansion filter changes which line
+  `GetProfessionChildSkillLineID()` returns, so an ID is stored only when the
+  selected line is the newest entry of
+  `C_TradeSkillUI.GetChildProfessionInfos()` (listed newest first; Blizzard's
+  `Professions.GetNewestKnownProfessionInfo` relies on the same order).
+  `GetConcentrationCurrencyID` is not nilable and returns 0 for a line with
+  no Concentration, which is not stored (#59).
+- **Discovery timing**: the crafting window sets its skill line on
+  `TRADE_SKILL_LIST_UPDATE`, after `TRADE_SKILL_SHOW`, then fires the
+  `Professions.ProfessionSelected` EventRegistry event (also on every
+  expansion switch), per `Blizzard_ProfessionsFrame.lua`'s
+  `ProfessionsMixin:SetProfessionInfo`. Discovery runs on that event as well
+  as on every redraw (#59).
 - **Window positions** (`MoxieTracker_Config.lua`'s `ns.GetOffset`/
   `ns.SetOffset`/`ns.ClearOffset`, `MoxieTracker_UI.lua`'s
   `ApplyWindowAnchor`): per-window now, stored under
@@ -99,3 +112,7 @@ Also confirmed there:
 - [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source) --
   `Interface/AddOns/Blizzard_APIDocumentationGenerated/TradeSkillUITypesDocumentation.lua`,
   for the `ProfessionInfo` struct's `.profession`/`.professionName` fields.
+  `Blizzard_Professions/Blizzard_ProfessionsFrame.lua` and
+  `Blizzard_ProfessionsTemplates/Blizzard_Professions.lua`, for when the
+  crafting window sets its skill line and the newest-first order of
+  `GetChildProfessionInfos()` (#59).

@@ -1099,7 +1099,8 @@ do
     MoxieTrackerDB.concentrationCurrencyIDs.Tailoring = 3048
     fixtures.setOpenProfession(2918, Enum.Profession.Tailoring, 3168)
     fixtures.triggerEventRegistry("Professions.ProfessionSelected")
-    assertEqual("ProfessionSelected rediscovers the current ID", MoxieTrackerDB.concentrationCurrencyIDs.Tailoring, 3168)
+    assertEqual("ProfessionSelected rediscovers the current ID",
+        MoxieTrackerDB.concentrationCurrencyIDs.Tailoring, 3168)
     ns.frame.IsShown = nil
 end
 
