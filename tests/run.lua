@@ -1091,6 +1091,16 @@ do
     fixtures.setOpenProfession(102, Enum.Profession.Tailoring, 0)
     assertEqual("a currency ID of 0 is a no-op", ns.DiscoverConcentrationCurrencyID(), nil)
     assertEqual("a currency ID of 0 is not stored", MoxieTrackerDB.concentrationCurrencyIDs.Tailoring, nil)
+
+    -- The crafting window's skill-line selection replaces a stale ID at once,
+    -- without waiting for a currency or bag event. The tracker window is hidden
+    -- so the callback skips rendering, which the stub frames cannot measure.
+    ns.frame.IsShown = function() return false end
+    MoxieTrackerDB.concentrationCurrencyIDs.Tailoring = 3048
+    fixtures.setOpenProfession(2918, Enum.Profession.Tailoring, 3168)
+    fixtures.triggerEventRegistry("Professions.ProfessionSelected")
+    assertEqual("ProfessionSelected rediscovers the current ID", MoxieTrackerDB.concentrationCurrencyIDs.Tailoring, 3168)
+    ns.frame.IsShown = nil
 end
 
 do

@@ -549,4 +549,16 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_Professions", function()
     HookCraftingFrame("ProfessionsFrame")
 end)
 
+-- The crafting window sets its skill line on TRADE_SKILL_LIST_UPDATE, after
+-- TRADE_SKILL_SHOW, then fires this; it fires again on every expansion switch.
+-- Without it, discovery waits for an unrelated currency or bag event.
+EventRegistry:RegisterCallback("Professions.ProfessionSelected", function()
+    if ns.DiscoverConcentrationCurrencyID() then
+        ns.SnapshotConcentration()
+    end
+    if frame:IsShown() then
+        RefreshAllWindows()
+    end
+end, frame)
+
 ns.RefreshVisibility()

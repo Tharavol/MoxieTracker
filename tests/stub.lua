@@ -138,6 +138,13 @@ function M.install()
     _G.EventUtil = {
         ContinueOnAddOnLoaded = function() end,
     }
+    -- [event] = { func, owner }; fired through fixtures.triggerEventRegistry.
+    local eventRegistryCallbacks = {}
+    _G.EventRegistry = {
+        RegisterCallback = function(_, event, func, owner)
+            eventRegistryCallbacks[event] = { func = func, owner = owner }
+        end,
+    }
     _G.C_Timer = {
         NewTicker = function()
             return StubObject()
@@ -275,6 +282,13 @@ function M.install()
         closeProfession = function()
             childSkillLineID = nil
             newestSkillLineID = nil
+        end,
+        -- Calls a callback registered on EventRegistry, as the client does.
+        triggerEventRegistry = function(event, ...)
+            local callback = eventRegistryCallbacks[event]
+            if callback then
+                callback.func(callback.owner, ...)
+            end
         end,
         setServerTime = function(value)
             serverTime = value
