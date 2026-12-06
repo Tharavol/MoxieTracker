@@ -1079,6 +1079,18 @@ do
     -- nothing to discover, even with a currency ID resolvable.
     fixtures.setOpenProfession(101, Enum.Profession.Mining, 6000)
     assertEqual("a gathering profession's discovery is a no-op", ns.DiscoverConcentrationCurrencyID(), nil)
+
+    -- The expansion filter set to an older expansion (skill line 90, its own
+    -- currency 4000) while 100 is newest: the stored ID must not change.
+    fixtures.setOpenProfession(90, Enum.Profession.Alchemy, 4000)
+    fixtures.setNewestSkillLine(100)
+    assertEqual("an older expansion's discovery is a no-op", ns.DiscoverConcentrationCurrencyID(), nil)
+    assertEqual("an older expansion keeps the newest ID", MoxieTrackerDB.concentrationCurrencyIDs.Alchemy, 5000)
+
+    -- GetConcentrationCurrencyID is not nilable: 0 means none, and is not stored.
+    fixtures.setOpenProfession(102, Enum.Profession.Tailoring, 0)
+    assertEqual("a currency ID of 0 is a no-op", ns.DiscoverConcentrationCurrencyID(), nil)
+    assertEqual("a currency ID of 0 is not stored", MoxieTrackerDB.concentrationCurrencyIDs.Tailoring, nil)
 end
 
 do

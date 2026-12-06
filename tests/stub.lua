@@ -173,12 +173,27 @@ function M.install()
     -- C_TradeSkillUI.GetProfessionChildSkillLineID() returns -- nil means no
     -- profession window is open, matching the real API outside a crafting session.
     local childSkillLineID
+    -- The newest expansion's skill line for the open profession; nil means the
+    -- open line is the newest (see setNewestSkillLine).
+    local newestSkillLineID
     local skillLines = {}
     local serverTime = 1000000
 
     _G.C_TradeSkillUI = {
         GetProfessionChildSkillLineID = function()
             return childSkillLineID
+        end,
+        -- Newest expansion first, as in the real API.
+        GetChildProfessionInfos = function()
+            if not childSkillLineID then
+                return {}
+            end
+            local newest = newestSkillLineID or childSkillLineID
+            local infos = { { professionID = newest } }
+            if newest ~= childSkillLineID then
+                table.insert(infos, { professionID = childSkillLineID })
+            end
+            return infos
         end,
         GetConcentrationCurrencyID = function(skillLineID)
             local entry = skillLines[skillLineID]
@@ -249,10 +264,17 @@ function M.install()
         -- exposes it once that profession's skill line is known.
         setOpenProfession = function(skillLineID, professionEnum, currencyID)
             childSkillLineID = skillLineID
+            newestSkillLineID = nil
             skillLines[skillLineID] = { profession = professionEnum, currencyID = currencyID }
+        end,
+        -- Simulates the crafting window's expansion filter set to an older
+        -- expansion: call after setOpenProfession with the newest line's ID.
+        setNewestSkillLine = function(skillLineID)
+            newestSkillLineID = skillLineID
         end,
         closeProfession = function()
             childSkillLineID = nil
+            newestSkillLineID = nil
         end,
         setServerTime = function(value)
             serverTime = value
@@ -272,6 +294,7 @@ function M.install()
             quests = {}
             characterName, realmName = "TestChar", "TestRealm"
             childSkillLineID = nil
+            newestSkillLineID = nil
             skillLines = {}
             serverTime = 1000000
             learnedSkillLineIDs = {}

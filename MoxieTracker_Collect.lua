@@ -334,16 +334,32 @@ end
 -- Concentration roster (#40)
 --------------------------------------------------------------------------------
 
+-- True when skillLineID is the profession's newest expansion. The crafting
+-- window's expansion filter changes GetProfessionChildSkillLineID(), and every
+-- expansion has its own Concentration currency, so an older one must not
+-- overwrite the stored ID. GetChildProfessionInfos() lists newest first:
+-- Blizzard's Professions.GetNewestKnownProfessionInfo depends on that order.
+local function IsNewestExpansionSkillLine(skillLineID)
+    local infos = C_TradeSkillUI.GetChildProfessionInfos()
+    local newest = infos and infos[1]
+    return newest ~= nil and newest.professionID == skillLineID
+end
+
 -- Records the open profession's Concentration currency ID. Returns nil for a
--- gathering profession or when no crafting window is open.
+-- gathering profession, when no crafting window is open, or when an older
+-- expansion is selected in the crafting window.
 function ns.DiscoverConcentrationCurrencyID()
     local skillLineID = C_TradeSkillUI.GetProfessionChildSkillLineID()
     if not skillLineID or skillLineID <= 0 then
         return nil
     end
+    if not IsNewestExpansionSkillLine(skillLineID) then
+        return nil
+    end
 
+    -- Not nilable in the API: 0 means this skill line has no Concentration.
     local currencyID = C_TradeSkillUI.GetConcentrationCurrencyID(skillLineID)
-    if not currencyID then
+    if not currencyID or currencyID <= 0 then
         return nil
     end
 
